@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fee Billing - Monthly Tuition Tracker</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --whatsapp: #22c55e;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .month-select {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .month-select option {
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .summary-card {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px;
+      backdrop-filter: blur(4px);
+    }
+
+    .summary-card .label {
+      font-size: 0.72rem;
+      opacity: 0.9;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .summary-card .value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    /* Card Base */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: var(--surface-alt);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background-color 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-paid {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-undo {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .btn-wa {
+      background: #e7f9ed;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+
+    .btn-delete {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .btn-outline {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      padding: 8px 12px;
+    }
+
+    /* Search & Filter */
+    .search-box {
+      margin-bottom: 10px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Student List */
+    .student-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .student-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .student-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .student-info h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .student-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .fee-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .fee-amount {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-top: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-paid {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge-due {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .paid-date {
+      font-size: 0.74rem;
+      color: var(--success-text);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .student-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .student-actions .btn {
+      flex: 1 1 auto;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Backup Row */
+    .backup-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .backup-row .btn {
+      flex: 1;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1000;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Custom Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .modal p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header & Summary -->
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <h1>Fee Billing Ledger</h1>
+          <p>Offline Coaching / Tuition Fee Tracker</p>
+        </div>
+        <select id="monthSelect" class="month-select" aria-label="Select billing month"></select>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span class="label">Total Students</span>
+          <span class="value" id="statStudents">0</span>
+        </div>
+        <div class="summary-card">
+          <span class="label">Expected (মোট)</span>
+          <span class="value" id="statExpected">₹0</span>
+        </div>
+        <div class="summary-card">
+          <span class="label">Collected (জমা)</span>
+          <span class="value" id="statCollected">₹0</span>
+        </div>
+        <div class="summary-card">
+          <span class="label">Due (বাকি)</span>
+          <span class="value" id="statDue">₹0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Add Student Form -->
+    <section class="card">
+      <div class="card-title">
+        <span>Add Student (নতুন ছাত্র/ছাত্রী)</span>
+      </div>
+      <form id="addStudentForm">
+        <div class="form-grid">
+          <div class="input-group">
+            <label for="studentName">Name (নাম) *</label>
+            <input type="text" id="studentName" class="input-field" placeholder="e.g. Rahul Das" required />
+          </div>
+          <div class="input-group">
+            <label for="studentFee">Monthly Fee ₹ (মাসিক ফি) *</label>
+            <input type="number" id="studentFee" class="input-field" placeholder="e.g. 500" min="0" step="1" required />
+          </div>
+          <div class="input-group">
+            <label for="studentPhone">Phone (ফোন - Optional)</label>
+            <input type="tel" id="studentPhone" class="input-field" placeholder="e.g. 9876543210" />
+          </div>
+          <div class="input-group">
+            <label for="studentBatch">Batch / Class (ব্যাচ - Optional)</label>
+            <input type="text" id="studentBatch" class="input-field" placeholder="e.g. Class 10 Morning" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">+ Add Student</button>
+      </form>
+    </section>
+
+    <!-- Search & Filter -->
+    <section class="card">
+      <div class="search-box">
+        <input type="search" id="searchInput" class="input-field" placeholder="Search name, phone, or batch..." />
+      </div>
+      <div class="filter-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-filter="all">All</button>
+        <button type="button" class="tab-btn" data-filter="due">Due (বাকি)</button>
+        <button type="button" class="tab-btn" data-filter="paid">Paid (জমা)</button>
+      </div>
+    </section>
+
+    <!-- Student List -->
+    <section id="studentList" class="student-list"></section>
+
+    <!-- Backup & Restore -->
+    <section class="card" style="margin-top: 14px;">
+      <div class="card-title">
+        <span>Backup & Restore (ব্যাকআপ)</span>
+      </div>
+      <div class="backup-row">
+        <button type="button" id="exportBtn" class="btn btn-outline">Export JSON Backup</button>
+        <button type="button" id="importBtn" class="btn btn-outline">Import JSON Restore</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display: none;" />
+      </div>
+    </section>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Delete Student?</h3>
+      <p id="confirmText">This will remove the student and their payment history.</p>
+      <div class="modal-actions">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-outline">Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "monthly_fee_billing_v1";
+
+    // App State
+    let state = {
+      students: [],
+      payments: {} // { "YYYY-MM": { studentId: { amount, date } } }
+    };
+    let currentMonth = getCurrentMonth();
+    let currentFilter = "all";
+    let searchQuery = "";
+    let pendingDeleteId = null;
+
+    // DOM Elements
+    const monthSelect = document.getElementById("monthSelect");
+    const statStudents = document.getElementById("statStudents");
+    const statExpected = document.getElementById("statExpected");
+    const statCollected = document.getElementById("statCollected");
+    const statDue = document.getElementById("statDue");
+    const addStudentForm = document.getElementById("addStudentForm");
+    const studentNameInput = document.getElementById("studentName");
+    const studentFeeInput = document.getElementById("studentFee");
+    const studentPhoneInput = document.getElementById("studentPhone");
+    const studentBatchInput = document.getElementById("studentBatch");
+    const searchInput = document.getElementById("searchInput");
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const studentListEl = document.getElementById("studentList");
+    const exportBtn = document.getElementById("exportBtn");
+    const importBtn = document.getElementById("importBtn");
+    const importFile = document.getElementById("importFile");
+    const confirmModal = document.getElementById("confirmModal");
+    const confirmText = document.getElementById("confirmText");
+    const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+    const toastEl = document.getElementById("toast");
+
+    // Helpers
+    function getCurrentMonth() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function getTodayDate() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function populateMonths() {
+      monthSelect.innerHTML = "";
+      const now = new Date();
+      for (let offset = -6; offset <= 6; offset++) {
+        const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        const label = d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = `${val} (${label})`;
+        if (val === currentMonth) opt.selected = true;
+        monthSelect.appendChild(opt);
+      }
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.students = Array.isArray(parsed.students) ? parsed.students : [];
+          state.payments = parsed.payments && typeof parsed.payments === "object" ? parsed.payments : {};
+        }
+      } catch (err) {
+        console.error("Failed to load data:", err);
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast("Storage full! Export backup.");
+      }
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatCurrency(num) {
+      return `₹${Number(num || 0).toLocaleString("en-IN")}`;
+    }
+
+    function buildWhatsAppUrl(student, payment) {
+      let cleanPhone = (student.phone || "").replace(/\D/g, "");
+      if (cleanPhone.length === 10) cleanPhone = "91" + cleanPhone;
+
+      let msg = "";
+      if (payment) {
+        msg = `নমস্কার ${student.name},\nআপনার ${currentMonth} মাসের টিউশন ফি ${formatCurrency(payment.amount)} জমা হয়েছে (${payment.date})।\nধন্যবাদ!`;
+      } else {
+        msg = `নমস্কার ${student.name},\nআপনার ${currentMonth} মাসের টিউশন ফি ${formatCurrency(student.fee)} বাকি আছে। অনুগ্রহ করে জমা দিয়ে দেবেন।\nধন্যবাদ!`;
+      }
+
+      const encoded = encodeURIComponent(msg);
+      return cleanPhone ? `https://wa.me/${cleanPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+    }
+
+    // Actions
+    function addStudent(e) {
+      e.preventDefault();
+      const name = studentNameInput.value.trim();
+      const fee = Number(studentFeeInput.value);
+      const phone = studentPhoneInput.value.trim();
+      const batch = studentBatchInput.value.trim();
+
+      if (!name || isNaN(fee) || fee < 0) {
+        showToast("Please enter valid name and fee");
+        return;
+      }
+
+      const newStudent = {
+        id: "st_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        name,
+        fee,
+        phone,
+        batch
+      };
+
+      state.students.unshift(newStudent);
+      saveData();
+      addStudentForm.reset();
+      render();
+      showToast("Student added!");
+    }
+
+    function markPaid(studentId) {
+      const student = state.students.find(s => s.id === studentId);
+      if (!student) return;
+
+      if (!state.payments[currentMonth]) state.payments[currentMonth] = {};
+      state.payments[currentMonth][studentId] = {
+        amount: student.fee,
+        date: getTodayDate()
+      };
+      saveData();
+      render();
+      showToast(`Marked PAID for ${student.name}`);
+    }
+
+    function undoPaid(studentId) {
+      if (state.payments[currentMonth] && state.payments[currentMonth][studentId]) {
+        delete state.payments[currentMonth][studentId];
+        saveData();
+        render();
+        showToast("Payment undone");
+      }
+    }
+
+    function openDeleteModal(studentId) {
+      const student = state.students.find(s => s.id === studentId);
+      if (!student) return;
+      pendingDeleteId = studentId;
+      confirmText.textContent = `Delete "${student.name}" and all their payment records?`;
+      confirmModal.classList.add("open");
+    }
+
+    function confirmDelete() {
+      if (!pendingDeleteId) return;
+      state.students = state.students.filter(s => s.id !== pendingDeleteId);
+      Object.keys(state.payments).forEach(month => {
+        if (state.payments[month]) delete state.payments[month][pendingDeleteId];
+      });
+      pendingDeleteId = null;
+      confirmModal.classList.remove("open");
+      saveData();
+      render();
+      showToast("Student deleted");
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fee-billing-backup-${getTodayDate()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Backup exported!");
+    }
+
+    function importBackup(file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.students)) {
+            showToast("Invalid backup file");
+            return;
+          }
+          state.students = parsed.students;
+          state.payments = parsed.payments && typeof parsed.payments === "object" ? parsed.payments : {};
+          saveData();
+          render();
+          showToast("Backup restored!");
+        } catch (err) {
+          showToast("Could not read JSON file");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Render
+    function render() {
+      const monthPayments = state.payments[currentMonth] || {};
+
+      let expected = 0;
+      let collected = 0;
+      state.students.forEach(s => {
+        expected += Number(s.fee || 0);
+        if (monthPayments[s.id]) {
+          collected += Number(monthPayments[s.id].amount || s.fee || 0);
+        }
+      });
+      const due = Math.max(0, expected - collected);
+
+      statStudents.textContent = state.students.length;
+      statExpected.textContent = formatCurrency(expected);
+      statCollected.textContent = formatCurrency(collected);
+      statDue.textContent = formatCurrency(due);
+
+      const q = searchQuery.toLowerCase();
+      const filtered = state.students.filter(s => {
+        const isPaid = Boolean(monthPayments[s.id]);
+        if (currentFilter === "paid" && !isPaid) return false;
+        if (currentFilter === "due" && isPaid) return false;
+        if (!q) return true;
+        return (
+          s.name.toLowerCase().includes(q) ||
+          (s.phone || "").toLowerCase().includes(q) ||
+          (s.batch || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        studentListEl.innerHTML = `<div class="card empty-state">কোনো ছাত্র/ছাত্রী পাওয়া যায়নি (No students found).</div>`;
+        return;
+      }
+
+      studentListEl.innerHTML = filtered
+        .map(s => {
+          const payment = monthPayments[s.id];
+          const isPaid = Boolean(payment);
+          const waUrl = buildWhatsAppUrl(s, payment);
+
+          return `
+            <article class="student-card">
+              <div class="student-top">
+                <div class="student-info">
+                  <h3>${escapeHtml(s.name)}</h3>
+                  <div class="student-meta">
+                    ${s.batch ? `<span>📚 ${escapeHtml(s.batch)}</span>` : ""}
+                    ${s.phone ? `<span>📞 ${escapeHtml(s.phone)}</span>` : ""}
+                  </div>
+                </div>
+                <div class="fee-right">
+                  <div class="fee-amount">${formatCurrency(s.fee)}</div>
+                  <span class="badge ${isPaid ? "badge-paid" : "badge-due"}">${isPaid ? "PAID" : "DUE"}</span>
+                </div>
+              </div>
+
+              ${isPaid ? `<div class="paid-date">✓ Paid on ${escapeHtml(payment.date)}</div>` : ""}
+
+              <div class="student-actions">
+                ${
+                  isPaid
+                    ? `<button type="button" class="btn btn-undo" onclick="undoPaid('${s.id}')">Undo</button>`
+                    : `<button type="button" class="btn btn-paid" onclick="markPaid('${s.id}')">Mark Paid</button>`
+                }
+                <a class="btn btn-wa" href="${waUrl}" target="_blank" rel="noopener">WhatsApp</a>
+                <button type="button" class="btn btn-delete" onclick="openDeleteModal('${s.id}')">Delete</button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // Event Listeners
+    monthSelect.addEventListener("change", (e) => {
+      currentMonth = e.target.value;
+      render();
+    });
+
+    addStudentForm.addEventListener("submit", addStudent);
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim();
+      render();
+    });
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    exportBtn.addEventListener("click", exportBackup);
+    importBtn.addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        importBackup(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+
+    cancelDeleteBtn.addEventListener("click", () => {
+      pendingDeleteId = null;
+      confirmModal.classList.remove("open");
+    });
+
+    confirmDeleteBtn.addEventListener("click", confirmDelete);
+
+    confirmModal.addEventListener("click", (e) => {
+      if (e.target === confirmModal) {
+        pendingDeleteId = null;
+        confirmModal.classList.remove("open");
+      }
+    });
+
+    // Init
+    loadData();
+    populateMonths();
+    render();
+  </script>
+</body>
+</html>
